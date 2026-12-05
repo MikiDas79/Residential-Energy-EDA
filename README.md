@@ -231,8 +231,8 @@ The recorded presentation includes an explanation of the analysis and a brief li
 
 | Team member | Primary responsibilities |
 | --- | --- |
-| Miki Das | Repository setup and coordination, primary exploratory data analysis (Notebook 02), Streamlit dashboard development, and final presentation preparation |
-| Anisur Rahman | Data quality assessment, cleaning and feature engineering (Notebook 01), advanced statistical EDA and regression analysis (Notebook 03), and final report preparation |
+| Miki Das (Member 1)| Repository setup and coordination, primary exploratory data analysis (Notebook 02), Streamlit dashboard development, and final presentation preparation |
+| Anisur Rahman (Member 2) | Data quality assessment, cleaning and feature engineering (Notebook 01), advanced statistical EDA and regression analysis (Notebook 03), and final report preparation |
 
 Both members contributed to the research questions, interpretation of results, final project review, and recorded presentation. Git commit history documents the collaborative development process.
 
