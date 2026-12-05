@@ -1,110 +1,256 @@
 # Exploratory Analysis of Residential Energy Consumption and Environmental Conditions
 
-INSY 5/6500 — Python for EDA | Auburn University
+**Course:** INSY 6500-Modern Tools for Data Analysis and Modeling  
+**Team:** Miki Das and Anisur Rahman
 
-**Team:** [Member 1 name] and [Member 2 name]
+## Project Overview
 
-## Project objective
+This project investigates how residential appliance energy consumption varies with time of day, day of week, and indoor and outdoor environmental conditions. Using the UCI Appliances Energy Prediction dataset, we conduct exploratory data analysis (EDA), starting with data quality assessment and progressing through descriptive statistics, visual analysis, exploratory hypothesis evaluation, and regression analysis.
 
-We investigate how time and indoor/outdoor environmental conditions relate to appliance energy consumption. The emphasis is question-driven exploratory data analysis (EDA), not building a production forecasting model.
+Our objective is to understand observed energy consumption patterns rather than develop a production forecasting model. In particular, we examine whether environmental relationships change after accounting for temporal patterns. An interactive Streamlit dashboard complements the notebooks, report, and presentation by making the findings easier to explore.
 
-## Dataset and attribution
+## Research Questions
 
-Source: Luis M. Candanedo, Appliances Energy Prediction, UCI Machine Learning Repository. [Dataset page](https://archive.ics.uci.edu/dataset/374/appliances+energy+prediction).
+1. How does appliance energy consumption vary by hour of day and day of week?
+2. How are indoor and outdoor environmental conditions associated with appliance energy consumption?
+3. Which environmental variables have the strongest associations with appliance energy consumption?
+4. What distinguishes high-consumption and low-consumption periods?
+5. How do indoor temperature and humidity relate to appliance energy consumption?
 
-The dataset contains 19,735 ten-minute observations from one low-energy residence in Belgium between January 11 and May 27, 2016. The original CSV contains 29 columns, including the timestamp. Appliance and lighting energy are measured in Wh per observation. Temperatures, relative humidity and weather measurements are also available. See the original dataset page for attribution, collection details and reuse terms.
+## Dataset
 
-## Research questions
+**Source:** [UCI Machine Learning Repository — Appliances Energy Prediction](https://doi.org/10.24432/C5VC8G)
 
-1. How does appliance energy consumption vary by hour and day of week?
-2. How are indoor and outdoor environmental conditions associated with energy use?
-3. Which environmental variables show the strongest marginal associations?
-4. What distinguishes high and low consumption periods?
-5. How do indoor temperature and humidity patterns relate to appliance energy consumption?
+The dataset describes energy use and environmental conditions in a low-energy residential building in Belgium. Each observation represents a ten-minute interval.
 
-## Repository structure
+| Dataset characteristic | Description |
+| --- | --- |
+| Study period | January 11–May 27, 2016 |
+| Calendar dates represented | 138, including partial first and last days |
+| Original dataset | 19,735 observations × 29 columns |
+| Cleaned and engineered dataset | 19,735 observations × 38 columns |
+| Response variable | Appliance energy consumption (Wh per ten-minute reading) |
+| Total appliance energy | 1,928.01 kWh |
+| Measurement frequency | 10 minutes |
+
+The dataset includes appliance and lighting energy, temperature and relative humidity measurements from nine sensor locations, and outdoor weather variables such as temperature, humidity, atmospheric pressure, wind speed, visibility, and dew point. T6 and RH_6 represent north-side outdoor measurements and are excluded from the engineered indoor averages. Weather-station observations were interpolated from hourly to ten-minute intervals in the source dataset.
+
+The observations come from a single residence and are temporally dependent. Appliance energy is measured in watt-hours (Wh), not instantaneous power in watts.
+
+## Repository Structure
 
 ```text
 Residential-Energy-EDA/
-├── README.md
-├── requirements.txt
-├── .gitignore
-├── ruff.toml
-├── SUBMISSION_CHECKLIST.md
-├── data/
-│   ├── energydata_complete.csv
-│   ├── cleaned_energy_data.pkl
-│   ├── cleaned_energy_data.csv
-│   └── daily_energy_summary.csv
-├── notebooks/
-│   ├── 01_data_quality_cleaning.ipynb
-│   ├── 02_statistical_visual_eda.ipynb
-│   └── 03_advanced_statistical_eda.ipynb
-├── dashboard/app.py
-├── figures/
-│   ├── primary_eda/
-│   └── advanced_eda/
-├── results/                     # CSV summaries and Markdown findings
-├── report/Residential_Energy_EDA_Final_Report.docx
-└── presentation/Residential_Energy_EDA_Presentation.pptx
+├── dashboard/                  # Streamlit application
+├── data/                       # Original and processed datasets
+├── figures/                    # Visualizations generated by the analysis
+├── notebooks/                  # Three analytical Jupyter notebooks
+├── presentation/               # Final PowerPoint presentation
+├── report/                     # Final report in Word and PDF formats
+├── results/                    # Statistical summaries and analysis outputs
+├── .gitignore                  # Git exclusion rules
+├── README.md                   # Project documentation
+├── SUBMISSION_CHECKLIST.md      # Submission verification checklist
+├── requirements.txt            # Python package dependencies
+└── ruff.toml                   # Python linting configuration
 ```
 
-## Setup and reproducibility
+## Analytical Workflow
 
-Clone the team's shared repository using the actual GitHub clone URL, then enter its root folder. Use the course environment if available (`conda activate insy6500`), or create a fresh Python 3.11 environment:
+### Notebook 01 — Data Quality, Cleaning and Feature Engineering
+
+- Inspect the original dataset using pandas and NumPy, including data types, missing values, duplicates, non-finite values, physical ranges, and timestamp continuity.
+- Standardize column names, convert timestamps to datetime, and sort observations chronologically.
+- Retain all 19,735 observations because no missing values, duplicate records, or irregular measurement intervals were found.
+- Remove the two randomly generated variables, `rv1` and `rv2`, which have no physical interpretation.
+- Identify unusual appliance readings using the interquartile range (IQR) rule. Retain and flag the 2,138 identified readings (10.83%) because they may represent genuine appliance activity.
+- Engineer 11 features covering hour, weekday, month, day type, time period, average indoor temperature and humidity, indoor–outdoor temperature difference, energy group, outlier flag, and trailing one-hour appliance energy mean.
+- Exclude outdoor sensors T6 and RH_6 from indoor averages and distinguish incomplete days when preparing daily summaries.
+- Validate the processed dataset through ten verification checks and save cleaned data in CSV and pickle formats together with a daily energy summary.
+
+The processed dataset contains 38 columns, with all original observations preserved. Target-derived features are excluded from regression predictors to avoid data leakage.
+
+### Notebook 02 — Primary Exploratory Data Analysis
+
+- Describe the distribution and variability of appliance energy using summary statistics, histograms, and box plots.
+- Compare consumption by hour, weekday, weekend, and time period.
+- Classify observations into low (≤50 Wh), medium (>50 and <100 Wh), and high (≥100 Wh) energy groups using quartile-based thresholds.
+- Compare each energy group's share of observations with its contribution to total appliance energy.
+- Explore indoor and outdoor environmental relationships and compare high- and low-consumption conditions.
+- Investigate combined temporal patterns to identify when high-consumption readings are most frequent.
+
+These descriptive findings motivate the more focused investigations in Notebook 03.
+
+### Notebook 03 — Advanced Statistical EDA and Regression Analysis
+
+The advanced analysis investigates six exploratory hypotheses and questions arising from the initial EDA:
+
+| Investigation | Analytical approach |
+| --- | --- |
+| H1 — Evening versus nighttime consumption | Within-day comparisons and weekly contrasts using complete days |
+| H2 — Outdoor humidity and time | Regression coefficients before and after temporal adjustment |
+| H3 — Environmental predictor overlap | Variance inflation factor (VIF) and a compact predictor set |
+| H4 — Time versus environmental variables | Regression model comparison using chronological training and test sets |
+| H5 — High- versus low-use environmental conditions | Pooled and time/day-type-adjusted outdoor temperature contrasts |
+| H6 — Nonlinear temperature relationships | Comparison of linear and quadratic temperature models |
+
+Pearson and Spearman correlations, regression diagnostics, and residual autocorrelation are used to support interpretation. Models are trained on the earlier approximately 80% of dates and evaluated on the later 20%, preserving chronological order. The investigations are exploratory; serial dependence limits conventional statistical inference, and associations are not interpreted as causal effects.
+
+## Key Findings
+
+### Appliance energy distribution and consumption groups
+
+| Statistic | Value |
+| --- | ---: |
+| Mean | 97.69 Wh |
+| Median | 60 Wh |
+| Standard deviation | 102.52 Wh |
+| Minimum | 10 Wh |
+| Maximum | 1,080 Wh |
+
+The distribution is right-skewed, with a relatively small number of high readings contributing disproportionately to overall energy consumption.
+
+| Energy group | Share of readings | Share of total energy |
+| --- | ---: | ---: |
+| Low | 37.8% | 17.0% |
+| Medium | 35.8% | 25.6% |
+| High | 26.4% | 57.4% |
+
+### Temporal patterns
+
+- Average appliance energy peaks at 18:00 (190.36 Wh per reading), approximately four times the lowest hourly mean at 03:00 (48.24 Wh).
+- Weekend consumption averages 100.58 Wh per reading, compared with 96.59 Wh on weekdays. The daily cycle is more pronounced than this difference.
+- High-use readings increase from 0.49% of nighttime readings to 43.97% of evening readings.
+- Evening consumption exceeds nighttime consumption on 96.3% of the 136 complete days, with an average difference of 62.99 Wh per reading. All 18 complete weeks show a positive evening–night contrast.
+
+### Environmental relationships
+
+- Outdoor relative humidity has the strongest individual environmental Pearson correlation among the selected variables (−0.152), but the linear association is weak.
+- Average indoor temperature and humidity have weak Pearson correlations with appliance energy (0.055 and −0.020, respectively).
+- The outdoor humidity coefficient changes from −1.048 to +0.236 Wh per humidity percentage point when time-related factors are added, then to −0.068 when additional environmental variables are included.
+- The high-minus-low outdoor temperature difference decreases from 2.72°C to 0.44°C, approximately an 84% reduction, after equally weighting time-period and day-type groups.
+
+These results highlight the importance of accounting for temporal patterns when interpreting environmental associations.
+
+### Regression analysis and diagnostics
+
+| Model | Test RMSE (Wh) |
+| --- | ---: |
+| Mean baseline | 90.70 |
+| Environment only | 91.08 |
+| Humidity only | 90.11 |
+| Time + environment | 86.31 |
+| Time only | 85.01 |
+| Humidity + time | 84.88 |
+
+Models with time-related predictors perform better on the later test dates than the environment-only model. The humidity-plus-time model has the lowest RMSE, but improves only slightly over time alone. Test R² is 0.121 for time alone and −0.009 for environment alone, indicating limited explanatory/predictive performance on held-out dates.
+
+Reducing overlapping predictors lowers the maximum VIF from 18.10 to 4.34. A quadratic temperature model improves RMSE only slightly (91.87 to 91.48 Wh). Residual lag-1 correlation of 0.703 indicates remaining temporal dependence, so conventional p-values are not reported for the advanced regression investigations.
+
+## Interactive Streamlit Dashboard
+
+The [dashboard source](dashboard/app.py) provides six sections:
+
+1. Overview
+2. Time patterns
+3. Environment
+4. High vs. low consumption
+5. Advanced EDA
+6. Data and methods
+
+Users can filter the descriptive views by date range, weekday/weekend, time period, and energy level. The first four sections respond to these filters; the advanced statistical results remain fixed to the full-study analysis to preserve their original analytical context.
+
+The dashboard runs locally and is demonstrated in the project presentation. The `localhost` link works only while the Streamlit application is running on the viewer's computer.
+
+## Installation and Reproduction
+
+### 1. Clone the repository
 
 ```bash
-conda create -n energy-eda python=3.11
-conda activate energy-eda
-python -m pip install -r requirements.txt
-python -m jupyter notebook
+git clone https://github.com/MikiDas79/Residential-Energy-EDA.git
+cd Residential-Energy-EDA
 ```
 
-Open the notebooks in numerical order and choose **Restart Kernel and Run All Cells** (or equivalent):
+Access to the repository requires permission if it remains private.
 
-1. Notebook 01: reads the original CSV, checks data quality, cleans and engineers features, and writes the pickle, cleaned CSV and daily summary into `data/`.
-2. Notebook 02: reads the pickle and daily summary; saves primary figures and findings to `figures/primary_eda/` and `results/`.
-3. Notebook 03: reads the cleaned pickle and primary findings; saves advanced figures and results to `figures/advanced_eda/` and `results/`.
+### 2. Set up the Python environment
 
-The supplied outputs are included for convenience. Re-running the notebooks regenerates them. Only load the trusted pickle generated by this project; pickle is not a safe format for untrusted files. If a pandas version mismatch prevents loading, regenerate it with Notebook 01 in the current environment.
+The project uses Python, pandas, NumPy, Matplotlib, Seaborn, SciPy, statsmodels, scikit-learn, Jupyter, and Streamlit. Use the repository's [requirements.txt](requirements.txt) as the source of package requirements.
 
-## Run the dashboard
+With the team's existing Conda environment:
 
-From the repository root:
+```bash
+conda activate energy-eda
+python -m pip install -r requirements.txt
+```
+
+For a new installation, create a compatible Python environment first (Python 3.11 is a suggested starting point; check the dependency requirements), then install the dependencies:
+
+```bash
+conda create -n energy-eda python=3.11 -y
+conda activate energy-eda
+python -m pip install -r requirements.txt
+```
+
+### 3. Run the notebooks
+
+From the repository root, launch Jupyter:
+
+```bash
+jupyter notebook
+```
+
+Open the [notebooks directory](notebooks/) and run the notebooks in numerical order (01, 02, 03). Notebook 01 prepares the cleaned data, Notebook 02 generates descriptive outputs, and Notebook 03 produces the advanced statistical results. Follow any notebook-specific instructions and select the `energy-eda` kernel. Review the generated files in [data](data/), [figures](figures/), and [results](results/).
+
+### 4. Launch the dashboard
+
+From the repository root with the environment activated:
 
 ```bash
 python -m streamlit run dashboard/app.py
 ```
 
-Open the local URL printed by Streamlit (usually http://localhost:8501). Explore date, day type, time period and energy level filters; the primary analysis responds to filters, while advanced model results are fixed to Notebook 03 and labeled accordingly. Run Notebook 03 first if its result tables are missing.
+Open [http://localhost:8501](http://localhost:8501) in a web browser if Streamlit does not open it automatically. Keep the terminal running during use. The application uses the prepared data and analytical outputs, so run the notebooks first if these files need to be regenerated.
 
-**Verification:** The notebooks and exported outputs were executed in the analysis environment. Dashboard calculations and code paths were checked, but the actual Streamlit browser interface still needs local verification. The requirements use compatible version ranges rather than a fully locked environment.
+## Final Project Deliverables
 
-## Main findings
+| Deliverable | Repository location |
+| --- | --- |
+| Original and processed data | [data/](data/) |
+| Data cleaning, primary EDA, and advanced EDA notebooks | [notebooks/](notebooks/) |
+| Visualizations | [figures/](figures/) |
+| Statistical results and summaries | [results/](results/) |
+| Streamlit dashboard | [dashboard/](dashboard/) |
+| Final report (Word and PDF) | [report/](report/) |
+| Final 14-slide PowerPoint presentation | [presentation/](presentation/) |
+| Submission verification checklist | [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md) |
 
-- All 19,735 observations were retained; no missing or duplicate records were found. Two random variables were excluded and 11 features were engineered (38 final columns).
-- Mean energy peaks at 18:00 (190.36 Wh per reading) and is lowest at 03:00 (48.24 Wh).
-- High-use observations account for 26.4% of readings and 57.4% of appliance energy.
-- Outdoor relative humidity has Pearson r = -0.152 and Spearman r = -0.269 with energy. Its regression coefficient changes sign after time adjustment, highlighting the importance of temporal context.
-- The humidity-plus-time model achieves later-date RMSE of 84.88 Wh; adding all selected environmental features does not necessarily improve held-out performance.
-- High versus low outdoor temperature differences shrink from 2.72 °C to 0.44 °C after time/day-type stratification.
+The recorded presentation includes an explanation of the analysis and a brief live demonstration of the Streamlit dashboard.
 
-## Methods and limitations
+## Team Contributions
 
-Python, NumPy, pandas, Matplotlib and Seaborn support quality checks, transformations, grouped summaries and visual EDA. SciPy, statsmodels and scikit-learn support advanced statistical calculations and evaluation. Valid high-use observations are kept; low energy is ≤50 Wh and high energy is ≥100 Wh. Outdoor sensors T6 and RH_6 are excluded from indoor averages. Temporal comparisons use complete days where appropriate. Regression evaluation uses chronological splitting; associations do not establish causation. Data come from one home over about 4.5 months; occupant behavior and individual appliance measurements are not available. Serial dependence limits ordinary independent-observation inference.
+| Team member | Primary responsibilities |
+| --- | --- |
+| Miki Das | Repository setup and coordination, primary exploratory data analysis (Notebook 02), Streamlit dashboard development, and final presentation preparation |
+| Anisur Rahman | Data quality assessment, cleaning and feature engineering (Notebook 01), advanced statistical EDA and regression analysis (Notebook 03), and final report preparation |
 
-## Team workflow
+Both members contributed to the research questions, interpretation of results, final project review, and recorded presentation. Git commit history documents the collaborative development process.
 
-| Responsibility | Owner |
-|---|---|
-| Notebook 01, cleaned data, Notebook 03, advanced findings | Member 2 |
-| Notebook 02, primary findings, dashboard | Member 1 |
-| Report, presentation, review and submission | Both |
+## Conclusions and Limitations
 
-Use one shared repository. Pull before starting, edit only assigned files, stage specific files, commit descriptive messages, and push. Coordinate changes to the shared cleaned dataset before rerunning dependent notebooks. Optional tools: `ruff` and `nbstripout` (see course collaboration guide). If using nbstripout, agree whether final committed notebook outputs should be retained or stripped; exported figures remain available either way.
+Time of day provides the clearest observed pattern in appliance energy consumption in this residence. High-use intervals account for more than half of total energy, and evening consumption is consistently higher than nighttime consumption. Environmental associations are generally weak and sensitive to temporal adjustment. These observations suggest that monitoring evening activities and high-consumption periods may be useful, rather than relying solely on average consumption or environmental measurements.
+
+The study is limited by the use of a single residence, approximately four and a half months of observations, interpolated weather measurements, unavailable occupancy and appliance-level information, unavailable independent sensor calibration records, and serial dependence. The findings describe associations, not causal effects, and the regression models are exploratory rather than validated production forecasts.
+
+Future research could collect year-round measurements across multiple residences, incorporate occupancy and appliance-level metering, and evaluate time-aware models on independent households.
 
 ## References
 
-- UCI Machine Learning Repository, Appliances Energy Prediction dataset (linked above).
-- Candanedo, L. M., Feldheim, V., and Deramaix, D. (2017). Data driven prediction models of energy use of appliances in a low-energy house. *Energy and Buildings*, 140, 81–97.
-- INSY 5/6500 Python for EDA course materials. See the final report for further references.
+- Candanedo, L. (2017). *Appliances energy prediction* [Data set]. UCI Machine Learning Repository. https://doi.org/10.24432/C5VC8G
+- Candanedo, L. M., Feldheim, V., & Deramaix, D. (2017). Data driven prediction models of energy use of appliances in a low-energy house. *Energy and Buildings, 140*, 81–97. https://doi.org/10.1016/j.enbuild.2017.01.083
+- Cetin, K. S., Tabares-Velasco, P., & Novoselac, A. (2014). Appliance daily energy use in new residential buildings: Use profiles and variation in time-of-use. *Energy and Buildings, 84*. https://doi.org/10.1016/j.enbuild.2014.07.045
+- Jeong, B., Kim, J., & de Dear, R. (2021). Creating household occupancy and energy behavioural profiles using national time use survey data. *Energy and Buildings, 252*, 111440. https://doi.org/10.1016/j.enbuild.2021.111440
+
+---
+
+Final course project | INSY 6500-Modern Tools for Data Analysis and Modeling
