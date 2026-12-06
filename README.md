@@ -3,6 +3,10 @@
 **Course:** INSY 6500-Modern Tools for Data Analysis and Modeling  
 **Team:** Miki Das and Anisur Rahman
 
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://residential-energy-eda.streamlit.app/)
+
+**Live dashboard:** [Open Residential Energy Analytics](https://residential-energy-eda.streamlit.app/) — explore the analysis in your browser without installing Python or running code.
+
 ## Project Overview
 
 This project investigates how residential appliance energy consumption varies with time of day, day of week, and indoor and outdoor environmental conditions. Using the UCI Appliances Energy Prediction dataset, we conduct exploratory data analysis (EDA), starting with data quality assessment and progressing through descriptive statistics, visual analysis, exploratory hypothesis evaluation, and regression analysis.
@@ -160,7 +164,7 @@ The [dashboard source](dashboard/app.py) provides six sections:
 
 Users can filter the descriptive views by date range, weekday/weekend, time period, and energy level. The first four sections respond to these filters; the advanced statistical results remain fixed to the full-study analysis to preserve their original analytical context.
 
-The dashboard runs locally and is demonstrated in the project presentation. The `localhost` link works only while the Streamlit application is running on the viewer's computer.
+The dashboard is deployed on Streamlit Community Cloud: [Open the live dashboard](https://residential-energy-eda.streamlit.app/). No local installation or code execution is required; access is subject to the app's sharing settings. The dashboard is also demonstrated in the recorded presentation. For local reproduction, the `localhost` link works only while the Streamlit application is running on the viewer's computer.
 
 ## Installation and Reproduction
 
@@ -202,9 +206,9 @@ jupyter notebook
 
 Open the [notebooks directory](notebooks/) and run the notebooks in numerical order (01, 02, 03). Notebook 01 prepares the cleaned data, Notebook 02 generates descriptive outputs, and Notebook 03 produces the advanced statistical results. Follow any notebook-specific instructions and select the `energy-eda` kernel. Review the generated files in [data](data/), [figures](figures/), and [results](results/).
 
-### 4. Launch the dashboard
+### 4. Launch the dashboard locally
 
-From the repository root with the environment activated:
+For direct online access, use the [live Streamlit dashboard](https://residential-energy-eda.streamlit.app/). To reproduce the dashboard locally, run the following command from the repository root with the environment activated:
 
 ```bash
 python -m streamlit run dashboard/app.py
@@ -220,7 +224,7 @@ Open [http://localhost:8501](http://localhost:8501) in a web browser if Streamli
 | Data cleaning, primary EDA, and advanced EDA notebooks | [notebooks/](notebooks/) |
 | Visualizations | [figures/](figures/) |
 | Statistical results and summaries | [results/](results/) |
-| Streamlit dashboard | [dashboard/](dashboard/) |
+| Streamlit dashboard | [Live dashboard](https://residential-energy-eda.streamlit.app/) · [Source code](dashboard/app.py) |
 | Final report (Word and PDF) | [report/](report/) |
 | Final 14-slide PowerPoint presentation | [presentation/](presentation/) |
 | Submission verification checklist | [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md) |

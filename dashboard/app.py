@@ -1,4 +1,4 @@
-"""Residential Energy Analytics | INSY 5/6500 | Member 1 dashboard.
+"""Residential Energy Analytics | INSY 6500-Modern Tools for Data Analysis and Modeling | Member 1 dashboard.
 Run from the repository root: python -m streamlit run dashboard/app.py
 """
 from pathlib import Path
@@ -74,7 +74,7 @@ def fmt(value, decimals=2):
 
 st.title("Residential Energy Analytics")
 st.markdown("Explore when appliance energy use is highest, how environmental conditions relate to it, and whether those relationships persist after accounting for time.")
-st.caption("INSY 5/6500 · Python for EDA · UCI Appliances Energy Prediction · Historical measurements from one residence")
+st.caption("INSY 6500-Modern Tools for Data Analysis and Modeling · UCI Appliances Energy Prediction · Historical measurements from one residence")
 path = DATA / "cleaned_energy_data.pkl"
 if not path.exists():
     st.error("Cleaned data not found. Run Notebook 01 and place cleaned_energy_data.pkl in data/.")
