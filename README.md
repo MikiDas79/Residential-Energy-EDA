@@ -54,7 +54,6 @@ Residential-Energy-EDA/
 ├── results/                    # Statistical summaries and analysis outputs
 ├── .gitignore                  # Git exclusion rules
 ├── README.md                   # Project documentation
-├── SUBMISSION_CHECKLIST.md      # Submission verification checklist
 ├── requirements.txt            # Python package dependencies
 └── ruff.toml                   # Python linting configuration
 ```
@@ -227,7 +226,6 @@ Open [http://localhost:8501](http://localhost:8501) in a web browser if Streamli
 | Streamlit dashboard | [Live dashboard](https://residential-energy-eda.streamlit.app/) · [Source code](dashboard/app.py) |
 | Final report (Word and PDF) | [report/](report/) |
 | Final 14-slide PowerPoint presentation | [presentation/](presentation/) |
-| Submission verification checklist | [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md) |
 
 The recorded presentation includes an explanation of the analysis and a brief live demonstration of the Streamlit dashboard.
 
